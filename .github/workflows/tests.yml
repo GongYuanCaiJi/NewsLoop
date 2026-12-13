@@ -39,9 +39,6 @@ jobs:
           python -m pip install --upgrade pip==26.2.0
           python -m pip install --requirement requirements-dev.txt
 
-      # orjson 3.13.0 (latest, pulled in by fugle-marketdata) has four advisories with no fixed version yet;
-      # pip-audit's documented way to accept them is --ignore-vuln. Accepted until 2027-01-13: re-check then,
-      # and drop these when orjson ships a fix. Tracking: https://github.com/GongYuanCaiJi/NewsLoop/issues/18
       - name: Audit installed dependencies
         run: >-
           python -m pip_audit --local
