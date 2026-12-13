@@ -145,7 +145,6 @@ def main() -> int:
         if "venv/bin/pre-commit run --all-files" not in contributing:
             failures.append("CONTRIBUTING.md 必須從 documented venv 執行 pre-commit")
 
-    # the contributor toolchain runs in tests.yml since the shared baseline (repo-template) took over ci.yml
     ci_path = ROOT / ".github" / "workflows" / "tests.yml"
     if ci_path.exists():
         ci = ci_path.read_text(encoding="utf-8")
@@ -172,7 +171,6 @@ def main() -> int:
         content = workflow.read_text(encoding="utf-8")
         for line in content.splitlines():
             if "uses:" in line:
-                # the account's shared CI is first-party and follows @main by design (repo-baseline)
                 if "uses: GongYuanCaiJi/.github/.github/workflows/ci.yml@main" in line:
                     continue
                 if not re.search(r"uses:\s+[^\s]+@[0-9a-f]{40}(?:\s+#|\s*$)", line):
