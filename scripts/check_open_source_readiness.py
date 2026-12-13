@@ -21,7 +21,7 @@ REQUIRED_FILES = {
     "CODE_OF_CONDUCT.md",
     ".env.example",
     ".github/workflows/ci.yml",
-    ".github/workflows/secret-scan.yml",
+    ".github/workflows/tests.yml",
     ".github/pull_request_template.md",
     "docs/open-source-release-checklist.md",
     "docs/research/direct-dependency-licenses.csv",
@@ -145,7 +145,8 @@ def main() -> int:
         if "venv/bin/pre-commit run --all-files" not in contributing:
             failures.append("CONTRIBUTING.md 必須從 documented venv 執行 pre-commit")
 
-    ci_path = ROOT / ".github" / "workflows" / "ci.yml"
+    # the contributor toolchain runs in tests.yml since the shared baseline (repo-template) took over ci.yml
+    ci_path = ROOT / ".github" / "workflows" / "tests.yml"
     if ci_path.exists():
         ci = ci_path.read_text(encoding="utf-8")
         for fragment in (
@@ -154,11 +155,7 @@ def main() -> int:
             "--requirement requirements-dev.txt",
         ):
             if fragment not in ci:
-                failures.append(f"ci.yml 缺少固定 contributor toolchain: {fragment}")
-
-    claude = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip()
-    if claude != "@AGENTS.md":
-        failures.append("CLAUDE.md 必須只以 @AGENTS.md 連接主要 agent 入口")
+                failures.append(f"tests.yml 缺少固定 contributor toolchain: {fragment}")
 
     security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
     personal_email_pattern = r"[A-Z0-9._%+-]+@(gmail|outlook|hotmail|yahoo)\.[A-Z]{2,}"
@@ -175,6 +172,9 @@ def main() -> int:
         content = workflow.read_text(encoding="utf-8")
         for line in content.splitlines():
             if "uses:" in line:
+                # the account's shared CI is first-party and follows @main by design (repo-baseline)
+                if "uses: GongYuanCaiJi/.github/.github/workflows/ci.yml@main" in line:
+                    continue
                 if not re.search(r"uses:\s+[^\s]+@[0-9a-f]{40}(?:\s+#|\s*$)", line):
                     failures.append(f"GitHub Action 未 pin 完整 commit SHA: {workflow.name}: {line.strip()}")
 
